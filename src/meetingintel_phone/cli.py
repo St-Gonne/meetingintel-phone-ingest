@@ -5,6 +5,7 @@ import json
 import sys
 from datetime import date
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from typing import Any, Callable, Sequence
 
 from .chunks import (
@@ -42,6 +43,10 @@ def _runtime_from_args(args: argparse.Namespace) -> Path:
 
 def _configure(args: argparse.Namespace) -> int:
     runtime = _runtime_from_args(args)
+    try:
+        ZoneInfo(args.timezone)
+    except (ValueError, ZoneInfoNotFoundError) as exc:
+        raise IntakeError("unknown timezone, use an installed IANA name such as Asia/Kolkata") from exc
     existing = _load_config(runtime)
     existing.update(
         {

@@ -14,6 +14,21 @@ class CliTests(unittest.TestCase):
         self.assertEqual("status", parser.parse_args(["status"]).command)
         self.assertEqual("review", parser.parse_args(["review", "--dry-run"]).command)
 
+    def test_invalid_timezone_preserves_existing_configuration(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            config = Path(temporary) / "config.json"
+            original = '{"timezone":"UTC"}'
+            config.write_text(original)
+            for zone in ("Mars/Test", "/invalid"):
+                with self.subTest(zone=zone):
+                    result = main([
+                        "--runtime-root", temporary, "configure",
+                        "--remote", "demo:recordings", "--timezone", zone,
+                        "--staging-root", "stage", "--canonical-root", "canonical",
+                    ])
+                    self.assertEqual(2, result)
+                    self.assertEqual(original, config.read_text())
+
     def test_configure_is_local_only(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

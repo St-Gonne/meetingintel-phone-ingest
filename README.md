@@ -329,9 +329,11 @@ production ledger, personal context, or account-specific cloud configuration.
 ## Built through AI-directed engineering
 
 Sharan Tulsiani defined the problem, operating boundaries, failure policy,
-operator workflow, and behavioural gates. OpenAI Codex implemented the code and
-tests under those controls. This project is explicit about that division rather
-than presenting AI-generated implementation as hand-written code.
+operator workflow, and behavioural gates. OpenAI Codex implemented the core
+and its tests under those controls, including the [timezone validation
+change](https://github.com/St-Gonne/meetingintel-phone-ingest/pull/13).
+[Sebastian Legarraga](https://github.com/St-Gonne/meetingintel-phone-ingest/pull/11)
+contributed regression tests for invalid dates and daylight saving transitions.
 
 ## Licence
 

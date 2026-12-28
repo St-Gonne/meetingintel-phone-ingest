@@ -23,3 +23,11 @@ Closes #
 ## Notes for reviewers
 
 <!-- Include non-goals, trade-offs, or follow-up work. -->
+
+## Authorship and sources
+
+Name any AI tools that materially contributed and describe what they wrote,
+changed or tested. Distinguish automated checks from your own review.
+Credit other contributors and link any adapted code, data or assets.
+Identify applicable licenses and notices. Flag unresolved permissions before
+submitting and leave out confidential material.

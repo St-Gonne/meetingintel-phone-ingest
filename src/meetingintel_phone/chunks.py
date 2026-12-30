@@ -38,6 +38,7 @@ FULL_CHUNK_MAX_SECONDS = 901.0
 MIN_CONTINUITY_GAP_SECONDS = -1.0
 MAX_CONTINUITY_GAP_SECONDS = 5.0
 NORMALIZE_LEDGER_SCHEMA = 1
+REVIEW_JSON_SCHEMA = 1
 
 
 @dataclass(frozen=True)
@@ -297,6 +298,37 @@ def format_review(review: ReviewSet) -> str:
             )
         lines.append(f"Reason: {review.suggestion_reason}.")
     return "\n".join(lines)
+
+
+def format_review_json(reviews: Sequence[ReviewSet]) -> str:
+    """Serialize explicit timing evidence without private file or ledger fields."""
+    evidence = []
+    for review in reviews:
+        segments = []
+        previous: Segment | None = None
+        for number, segment in enumerate(review.segments, 1):
+            segments.append({
+                "number": number,
+                "started_at": segment.started_at.isoformat(),
+                "duration_seconds": segment.duration_seconds,
+                "ended_at": segment.ended_at.isoformat(),
+                "gap_seconds": (
+                    None if previous is None else continuity_gap(previous, segment)
+                ),
+                "classification": "full" if segment.is_full else "non_full",
+            })
+            previous = segment
+        evidence.append({
+            "recording_date": review.recording_date.isoformat(),
+            "segments": segments,
+            "suggested_groups": review.suggested_groups,
+            "suggestion_reason": review.suggestion_reason,
+        })
+    return json.dumps(
+        {"schema_version": REVIEW_JSON_SCHEMA, "reviews": evidence},
+        indent=2,
+        allow_nan=False,
+    )
 
 
 def parse_partition(value: str, segment_count: int) -> tuple[tuple[int, ...], ...]:

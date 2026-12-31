@@ -41,8 +41,8 @@ cases, and clear unsupported-format diagnostics.
 
 Operators should be able to determine whether configuration, dependencies,
 settlement, or local evidence is blocking progress without exposing private
-data. Planned surfaces include a read-only doctor command and opt-in JSON output
-for status and review previews.
+data. `mi-phone status --json` reports only the four intake counts. Planned
+work includes a read-only doctor command and JSON output for review previews.
 
 Diagnostics must remain allowlisted and sanitized. They must never print cloud
 credentials, remote object identifiers, filenames, recording content, or

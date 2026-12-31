@@ -85,10 +85,13 @@ def _fetch(args: argparse.Namespace) -> int:
 def _status(args: argparse.Namespace) -> int:
     runtime = _runtime_from_args(args)
     counts = status(runtime / "fetch-ledger.json")
-    print(
-        "MI_PHONE_STATUS "
-        + " ".join(f"{key}={value}" for key, value in counts.items())
-    )
+    if args.json:
+        print(json.dumps(counts, sort_keys=True))
+    else:
+        print(
+            "MI_PHONE_STATUS "
+            + " ".join(f"{key}={value}" for key, value in counts.items())
+        )
     return 0 if not counts["failed"] and not counts["requires_operator_decision"] else 1
 
 
@@ -262,6 +265,9 @@ def build_parser() -> argparse.ArgumentParser:
     fetch_parser.set_defaults(handler=_fetch)
 
     status_parser = subparsers.add_parser("status", help="show local intake state")
+    status_parser.add_argument(
+        "--json", action="store_true", help="print the status counts as one JSON object"
+    )
     status_parser.set_defaults(handler=_status)
 
     review = subparsers.add_parser("review", help="review and normalize settled chunks")

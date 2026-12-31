@@ -213,6 +213,16 @@ size/checksum still match.
 If the same remote object ID appears at a new path, processing stops for an
 operator decision. The tool never silently treats a move as a new recording.
 
+For scripts, `mi-phone status --json` prints the same four counts in a single
+JSON object. A missing ledger or a ledger with no records gives zero counts.
+
+```json
+{"failed": 0, "pending_settlement": 0, "requires_operator_decision": 0, "settled_ready": 0}
+```
+
+Both formats exit with code `1` if any record failed or needs an operator
+decision and `0` otherwise. Ledger errors go to stderr with exit code `2`.
+
 ## Review chunks
 
 Preview the latest unresolved day:
@@ -300,7 +310,6 @@ downstream transcription: recorder filename formats, transfer diagnostics,
 portable field validation, machine-readable status, and additional audio
 containers.
 
-For a small code change, start with [JSON status output (#3)](https://github.com/St-Gonne/meetingintel-phone-ingest/issues/3).
 For a field report, see the [Linux clean-room check (#8)](https://github.com/St-Gonne/meetingintel-phone-ingest/issues/8).
 A larger contribution is the [local-folder intake adapter (#10)](https://github.com/St-Gonne/meetingintel-phone-ingest/issues/10); discuss its source-identity design before coding.
 

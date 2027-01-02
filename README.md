@@ -221,6 +221,23 @@ Preview the latest unresolved day:
 mi-phone review --dry-run
 ```
 
+For machine-readable timing evidence, opt in to JSON (dry-run only):
+
+```sh
+mi-phone review --dry-run --json
+```
+
+The JSON object has `schema_version: 1` and a `reviews` array. Each review
+contains `recording_date`, numbered `segments`, `suggested_groups` (null
+when ambiguous), and `suggestion_reason`. Each segment includes the
+filename-derived `started_at`, calculated `ended_at` (ISO 8601 with
+offsets), measured `duration_seconds`, signed `gap_seconds` from the previous
+segment's end (null for the first segment), and `classification` (`full`
+for 899–901 seconds, otherwise `non_full`). No matching review yields
+an empty `reviews` array. This output omits filenames, paths, remote IDs,
+checksums, credentials, and recording content; it never accepts a plan or
+normalizes recordings.
+
 Start guided review:
 
 ```sh

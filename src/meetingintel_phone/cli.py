@@ -12,6 +12,7 @@ from .chunks import (
     ReviewPlan,
     collect_review_sets,
     format_review,
+    format_review_json,
     normalize,
     parse_partition,
 )
@@ -188,6 +189,8 @@ def _prompt(
 
 
 def _review(args: argparse.Namespace) -> int:
+    if args.json and not args.dry_run:
+        raise IntakeError("--json requires --dry-run")
     if not sys.stdin.isatty() and not args.dry_run:
         raise IntakeError("interactive review requires a terminal; use --dry-run to inspect")
     runtime = _runtime_from_args(args)
@@ -208,6 +211,9 @@ def _review(args: argparse.Namespace) -> int:
         reviews = [review for review in reviews if review.recording_date == wanted]
     elif reviews:
         reviews = [reviews[-1]]
+    if args.json:
+        print(format_review_json(reviews))
+        return 0
     if not reviews:
         print("No settled recordings require review.")
         return 0
@@ -267,6 +273,7 @@ def build_parser() -> argparse.ArgumentParser:
     review = subparsers.add_parser("review", help="review and normalize settled chunks")
     review.add_argument("--date", help="review one local date (YYYY-MM-DD)")
     review.add_argument("--dry-run", action="store_true")
+    review.add_argument("--json", action="store_true", help="emit privacy-safe dry-run evidence")
     review.set_defaults(handler=_review)
     return parser
 
